@@ -1,0 +1,134 @@
+{
+  "name": "STIP pfe (F001 + rappels)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [-480, -120],
+      "id": "reminders-trigger",
+      "name": "Reminders Trigger"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8000/internal/n8n/reminders/export",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [-160, -120],
+      "id": "export-reminders",
+      "name": "export reminders",
+      "notes": "GET /internal/n8n/reminders/export — Header Auth: X-API-Key = N8N_API_KEY from backend/.env. Docker n8n: use host.docker.internal instead of localhost."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.first().json;\nconst list = Array.isArray(rows) ? rows : [];\nconst out = [];\n\nfor (const row of list) {\n  const email = row.email_emp;\n  if (!email) continue;\n  for (const r of row.reminders || []) {\n    out.push({\n      json: {\n        to: email,\n        subject: STIP – Rappel formulaire ${r.formCode},\n        body:\n          Bonjour,\\n\\n +\n          Vous avez un formulaire en attente : ${r.formCode}\\n +\n          Formation : ${r.training_title}\\n +\n          ${r.training_description}\\n +\n          Échéance : ${r.dueDate}\\n +\n          Priorité : ${r.priority}\\n\\n +\n          Connectez-vous à STIP : http://localhost:5173\\n\\n +\n          Cordialement,\\nDépartement RH STIP,\n      },\n    });\n  }\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [120, -120],
+      "id": "flatten-reminders",
+      "name": "flatten reminders"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [400, -120],
+      "id": "send-mails",
+      "name": "Send mails",
+      "retryOnFail": true,
+      "notes": "Reconnect Gmail OAuth2 after import."
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 20 11 *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [-480, 140],
+      "id": "f001-trigger",
+      "name": "F001 Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/internal/n8n/f001/bootstrap",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [-120, 140],
+      "id": "bootstrap-f001",
+      "name": "bootstrap F001",
+      "notes": "POST /internal/n8n/f001/bootstrap — one call for all directors; skips if F001 exists for current year."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Reminders Trigger": {
+      "main": [[{ "node": "export reminders", "type": "main", "index": 0 }]]
+    },
+    "export reminders": {
+      "main": [[{ "node": "flatten reminders", "type": "main", "index": 0 }]]
+    },
+    "flatten reminders": {
+      "main": [[{ "node": "Send mails", "type": "main", "index": 0 }]]
+    },
+    "F001 Trigger": {
+      "main": [[{ "node": "bootstrap F001", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

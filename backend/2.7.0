@@ -1,0 +1,14 @@
+Requirement already satisfied: pydantic[email] in e:\python310\lib\site-packages (2.5.3)
+Requirement already satisfied: annotated-types>=0.4.0 in e:\python310\lib\site-packages (from pydantic[email]) (0.7.0)
+Requirement already satisfied: pydantic-core==2.14.6 in e:\python310\lib\site-packages (from pydantic[email]) (2.14.6)
+Requirement already satisfied: typing-extensions>=4.6.1 in e:\python310\lib\site-packages (from pydantic[email]) (4.15.0)
+Collecting email-validator>=2.0.0 (from pydantic[email])
+  Downloading email_validator-2.3.0-py3-none-any.whl.metadata (26 kB)
+Collecting dnspython>=2.0.0 (from email-validator>=2.0.0->pydantic[email])
+  Downloading dnspython-2.8.0-py3-none-any.whl.metadata (5.7 kB)
+Requirement already satisfied: idna>=2.0.0 in e:\python310\lib\site-packages (from email-validator>=2.0.0->pydantic[email]) (3.11)
+Downloading email_validator-2.3.0-py3-none-any.whl (35 kB)
+Downloading dnspython-2.8.0-py3-none-any.whl (331 kB)
+Installing collected packages: dnspython, email-validator
+
+Successfully installed dnspython-2.8.0 email-validator-2.3.0

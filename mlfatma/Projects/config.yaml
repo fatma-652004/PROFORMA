@@ -1,0 +1,18 @@
+# ========================================================
+#   CONFIGURATION — TRAINING RECOMMENDATION SYSTEM
+#   Modify parameters here — never in recommender.py
+# ========================================================
+
+data:
+  input_path: "C:/Users/fedi2/Desktop/fatmapfe/mlfatma/Projects/data/training.csv"
+
+model:
+  k_neighbors:   5
+  top_n:         5
+  min_pool_size: 3
+  score_seuil:   85
+  hybrid_weight: 0.6
+
+logging:
+  level: "INFO"    # DEBUG | INFO | WARNING | ERROR
+  file:  null      # null = console only

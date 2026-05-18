@@ -1,0 +1,18 @@
+Import full STIP database from another machine
+==============================================
+
+When your colleague sends a backup file (e.g. stip_backup.dump):
+
+1. Stop the API (uvicorn).
+
+2. Restore (PowerShell, adjust paths):
+
+   & "C:\Program Files\PostgreSQL\18\bin\pg_restore.exe" -U postgres -h localhost -d STIP -c "C:\path\to\stip_backup.dump"
+
+3. Restart the API.
+
+They create the dump with:
+
+   & "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -U postgres -h localhost -d STIP -F c -f stip_backup.dump
+
+Ensure database.py password matches your local postgres user.
